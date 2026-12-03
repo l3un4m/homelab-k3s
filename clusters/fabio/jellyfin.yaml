@@ -1,0 +1,105 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: jellyfin
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: jellyfin
+  template:
+    metadata:
+      labels:
+        app: jellyfin
+    spec:
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+      containers:
+        - name: jellyfin
+          image: jellyfin/jellyfin:latest
+          imagePullPolicy: Always
+          env:
+            - name: JELLYFIN_PublishedServerUrl
+              value: "https://${DOMAIN_NAME}"
+          ports:
+            - containerPort: 8096
+          volumeMounts:
+            - name: config
+              mountPath: /config
+            - name: cache
+              mountPath: /cache
+            - name: filmes
+              mountPath: /movies
+              readOnly: true
+            - name: series
+              mountPath: /shows
+              readOnly: true
+            - name: musica
+              mountPath: /music
+              readOnly: true
+            - name: livros
+              mountPath: /livros
+              readOnly: true
+      volumes:
+        - name: config
+          hostPath:
+            path: ${CONFIG_ROOT}/jellyfin/config
+            type: DirectoryOrCreate
+        - name: cache
+          hostPath:
+            path: ${CONFIG_ROOT}/jellyfin/cache
+            type: DirectoryOrCreate
+        - name: filmes
+          hostPath:
+            path: ${MEDIA_ROOT}/filmes
+        - name: series
+          hostPath:
+            path: ${MEDIA_ROOT}/series
+        - name: musica
+          hostPath:
+            path: ${MEDIA_ROOT}/musica
+        - name: livros
+          hostPath:
+            path: ${MEDIA_ROOT}/livros
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: jellyfin
+  namespace: default
+spec:
+  type: LoadBalancer
+  selector:
+    app: jellyfin
+  ports:
+    - protocol: TCP
+      port: 8096
+      targetPort: 8096
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: jellyfin-ingress
+  namespace: default
+  annotations:
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts:
+        - ${DOMAIN_NAME}
+      secretName: jellyfin-tls-secret
+  rules:
+    - host: ${DOMAIN_NAME}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: jellyfin
+                port:
+                  number: 8096
