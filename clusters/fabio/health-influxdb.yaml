@@ -52,10 +52,11 @@ metadata:
   name: influxdb
   namespace: health
 spec:
-  type: NodePort
+  type: LoadBalancer
   selector:
-    app: influxdb
+    app: influxdb # keep your existing selector unchanged
   ports:
-    - port: 8086
+    - name: http
+      protocol: TCP
+      port: 8086
       targetPort: 8086
-      nodePort: 30086
