@@ -35,6 +35,9 @@ spec:
     valkey:
       enabled: true
     server:
+      service:
+        main:
+          type: LoadBalancer
       controllers:
         main:
           containers:
