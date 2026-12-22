@@ -38,6 +38,15 @@ spec:
       service:
         main:
           type: LoadBalancer
+      persistence:
+        external-fotos:
+          enabled: true
+          type: hostPath
+          hostPath: /home/macaption/multimedia/fotos-external
+          hostPathType: Directory
+          globalMounts:
+            - path: /mnt/external-fotos
+              readOnly: true
       controllers:
         main:
           containers:
