@@ -23,6 +23,10 @@ spec:
     kind: OCIRepository
     name: immich-chart
     namespace: immich
+  install:
+    disableSchemaValidation: true
+  upgrade:
+    disableSchemaValidation: true
   values:
     immich:
       persistence:
