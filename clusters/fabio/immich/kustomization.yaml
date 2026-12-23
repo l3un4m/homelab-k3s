@@ -5,3 +5,4 @@ resources:
   - storage.yaml
   - postgres.yaml
   - helmrelease.yaml
+  - tailscale-ingress.yaml
